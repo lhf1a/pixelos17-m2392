@@ -1,0 +1,4 @@
+<resources>
+  <!-- The Flyme Qualcomm modem voice path uses MODE_IN_CALL. -->
+  <bool name="config_use_voip_mode_for_ims">false</bool>
+</resources>

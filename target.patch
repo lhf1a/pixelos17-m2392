@@ -1,0 +1,16 @@
+--- variant.txt
++++ target.conf
+@@ -2,3 +2,13 @@
+ KREL=6.18.33-android17-6-lhf1a-g8736a06ec5b5
+ KSU=BakaSU-builtin
+ SUSFS=v2.4.0
++ROM=PixelOS
++ANDROID=17
++DEVICE=m2392
++LAYOUT=single
++KERNEL_SRC=../k618_src/kernel
++MODULE_SRC=../k618_src/m2391-modules
++DEV_BOOT=skyward-secondary
++DEV_DATA=shared
++DONOR_ZIP=PixelOS_aston-17.0-20261109-2000.zip
++DONOR_SHA256=84b3db2c2031e1c12ec2830e55006c21d9cbd1dede4851513b67088b1b19524f
