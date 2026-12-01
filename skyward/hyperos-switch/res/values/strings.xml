@@ -1,0 +1,12 @@
+<resources>
+    <string name="reboot_to_hyperos">Reboot to HyperOS</string>
+    <string name="confirm_message">Skyward Recovery will switch to HyperOS 4 and restart the phone.</string>
+    <string name="reboot">Reboot</string>
+    <string name="unavailable">Switching is available to the device owner from the Skyward PixelOS system on slot A.</string>
+    <string name="failed">Android could not start the switch to HyperOS.</string>
+    <style name="SwitchTheme" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+</resources>

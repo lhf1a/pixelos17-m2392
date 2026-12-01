@@ -1,0 +1,29 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.skyward.m2392.hyperos"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="35" />
+    <uses-permission android:name="android.permission.RECOVERY" />
+    <uses-permission android:name="android.permission.REBOOT" />
+    <application
+        android:allowBackup="false"
+        android:label="@string/reboot_to_hyperos"
+        android:icon="@android:drawable/ic_popup_sync"
+        android:theme="@style/SwitchTheme"
+        android:usesNonSdkApi="true">
+        <activity android:name=".SwitchActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service android:name=".SwitchTile" android:exported="true"
+            android:label="@string/reboot_to_hyperos"
+            android:icon="@android:drawable/ic_popup_sync"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

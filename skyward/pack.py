@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
 """Build a host-only Skyward m2392 development ZIP; no device or root access."""
 from pathlib import Path
-from radio import netmgr_link, mmtel_overlay, netmgr_address
+from radio import netmgr_link, netmgr_address, product_overlay
 from haptics import haptics
+from back_feedback import patch_back_feedback
 from omx32 import provision
 from flyme_camera import bundle_camera
+from cold_boot import cold_boot
 from adapt import adapt, identity, graphics_media, wifi_xj_service, k618_health_paths
 import hashlib, os, shutil, struct, subprocess as sp, tempfile, zipfile, sys
 P=Path(__file__).resolve().parents[1]; W=P.parent; O=P/'out'; O.mkdir(exist_ok=True)
 NAME='PixelOS_aston-17.0-20261109-2000.zip'
 SHA='84b3db2c2031e1c12ec2830e55006c21d9cbd1dede4851513b67088b1b19524f'
 PARTS='system system_ext product vendor odm vendor_dlkm system_dlkm'.split()
+PRIVATE_PIXEL_DATA = os.environ.get('M2392_PRIVATE_PIXEL_DATA', '0')
+if PRIVATE_PIXEL_DATA not in ('0', '1'):
+ raise ValueError('M2392_PRIVATE_PIXEL_DATA must be 0 or 1')
+PRIVATE_PIXEL_DATA = PRIVATE_PIXEL_DATA == '1'
 def run(*a,**kw): return sp.run(list(map(str,a)),check=True,**kw)
 def digest(f):
  with f.open('rb') as fp:return hashlib.file_digest(fp,'sha256').hexdigest()
@@ -39,7 +45,13 @@ def patch_vendor(img,images,stage):
    seen.add(n);a=[f'/dev/block/loop{8+PARTS.index(n)}','/'+n,kind(images[n]),'ro','wait,first_stage_mount']
   elif a[2]=='emmc' and a[1] in ['/boot','/init_boot','/vendor_boot','/dtbo','/recovery']:continue
   elif a[1] in ['/data','/metadata']:
-   a[4]=','.join(x for x in a[4].split(',') if x not in ('formattable','resize'))
+   flags=[x for x in a[4].split(',') if x not in ('formattable','resize')]
+   if a[1]=='/data' and PRIVATE_PIXEL_DATA:
+    key='keydirectory=/metadata/vold/metadata_encryption'
+    require(a[0].endswith('/by-name/userdata') and flags.count(key)==1,'unexpected PixelOS userdata source')
+    a[0]='/dev/block/mapper/userdata_gsi'
+    flags[flags.index(key)]=key+'/dsu/pixelos'
+   a[4]=','.join(flags)
   lines.append(' '.join(a))
  require(seen==set(PARTS),'incomplete mount set')
  new=('\n'.join(lines)+'\n').encode();require(len(new)<=len(old),'fstab too big')
@@ -82,9 +94,12 @@ def finish(tmp,root,images,stage):
  (stage/'force_debuggable').touch();shutil.copyfile(W/'hyperos4_port/fixes/adb_debug.prop',stage/'adb_debug.prop')
  srcs={n:images/(n+'.img') for n in PARTS};patch_vendor(srcs['vendor'],srcs,stage);adapt(srcs);identity(srcs);graphics_media(srcs);wifi_xj_service(srcs);k618_health_paths(srcs)
  netmgr_link(srcs['vendor']);netmgr_address(srcs['vendor'])
- ims=tmp/'m2392-mmtel.apk'
- run(P/'skyward/build_rro.sh','ims-rro',ims);mmtel_overlay(srcs['product'],ims)
+ cold_boot(tmp/'cold_boot',srcs['system'],srcs['vendor'])
+ for rro_kind, ov_name in [('ims-rro', 'm2392-mmtel.apk'), ('ims-audio-rro', 'm2392-ims-audio.apk')]:
+  apk=tmp/ov_name
+  run(P/'skyward/build_rro.sh',rro_kind,apk);product_overlay(srcs['product'],apk,'/overlay/'+ov_name)
  haptics(tmp/'haptics',srcs['vendor'],W)
+ patch_back_feedback(srcs['vendor'])
  provision(tmp/"omx32",srcs["system"],P/"inputs/evox/vendor_a.img",W/"evox/super.img")
  bundle_camera(tmp/'flyme-camera',srcs['system'],W/'flyme12.5.1/fs/system/system')
  run('aarch64-linux-gnu-gcc','-static','-Os','-Wall','-Wextra','-Werror','-s',P/'skyward/entry.c','-o',root/'pixel-init')
@@ -94,8 +109,11 @@ def finish(tmp,root,images,stage):
 def package(tmp,root):
  disk=tmp/'rootfs.img';run('mkfs.erofs','--quiet','--all-root','-zlz4',disk,root)
  run('fsck.erofs',disk)
- manifest=tmp/'system.toml';manifest.write_text('id = "pixelos17-m2392"\nname = "PixelOS 17 m2392 DEV"\nversion = "aston-20261109-k618.33-dev8"\nfilesystem = "erofs"\ninit = "/pixel-init"\n')
- target=O/'PixelOS17-m2392-k618.33-Skyward-shared-data-dev8.zip'
+ manifest=tmp/'system.toml';manifest.write_text('id = "pixelos17-m2392"\nname = "PixelOS 17 m2392 DEV"\nversion = "aston-20261109-k618.33-dev10"\nfilesystem = "erofs"\ninit = "/pixel-init"\n')
+ if PRIVATE_PIXEL_DATA:
+  manifest.write_text(manifest.read_text().replace('k618.33-dev10"', 'k618.33-dev10p"'))
+ label='private-data' if PRIVATE_PIXEL_DATA else 'shared-data'
+ target=O/f'PixelOS17-m2392-k618.33-Skyward-{label}-dev10.zip'
  ztmp=tmp/'package.zip'
  with zipfile.ZipFile(ztmp,'w',allowZip64=True) as z:
   for f in [manifest,P/'inputs/kernel/boot.img',disk]:z.write(f,f.name)

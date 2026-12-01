@@ -47,12 +47,18 @@ def graphics_media(images):
  replace(images['system_ext'],'/etc/build.prop',[(b'media.settings.xml=/vendor/etc/media_profiles_vendor.xml',b'media.settings.xml=/vendor/etc/media_profiles_kalama.xml')])
  import tempfile
  label=b'u:object_r:same_process_hal_file:s0\x00'
- with tempfile.NamedTemporaryFile() as val:
+ paths=[]
+ for raw in (Path(__file__).parent/'sphal-libs.txt').read_text(encoding='utf-8-sig').splitlines():
+  name=raw.strip()
+  if not name or name.startswith('#'):continue
+  paths.append('/'+name.lstrip('/') if name.startswith(('lib/','lib64/','/lib/','/lib64/')) else '/lib64/'+name)
+ with tempfile.NamedTemporaryFile() as val, tempfile.NamedTemporaryFile('w') as cmds:
   val.write(label);val.flush()
-  for name in (Path(__file__).parent/'sphal-libs.txt').read_text(encoding='utf-8-sig').splitlines():
-   path='/lib64/'+name
-   subprocess.run(['debugfs','-w','-R',f'ea_set -f {val.name} {path} security.selinux',images['vendor']],check=True,capture_output=True)
-   if b'same_process_hal_file' not in read(images['vendor'],'ea_list '+path):raise ValueError(path)
+  for path in paths:cmds.write(f'ea_set -f {val.name} {path} security.selinux\n')
+  cmds.flush()
+  subprocess.run(['debugfs','-w','-f',cmds.name,images['vendor']],check=True,capture_output=True)
+ for path in paths:
+  if b'same_process_hal_file' not in read(images['vendor'],'ea_list '+path):raise ValueError(path)
 
 def wifi_xj_service(images):
  # The m2392 Flyme supplicant refuses to start unless both AIDL endpoints register.

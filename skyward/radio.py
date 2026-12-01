@@ -38,10 +38,9 @@ def netmgr_address(img):
  )
  append_vendor_text(img,'/etc/selinux/vendor_sepolicy.cil',rules)
 
-def mmtel_overlay(img, apk):
- """Product RRO for the installed, signed Qualcomm MMTEL service; no carrier policy changes."""
+def product_overlay(img, apk, dest):
+ """Install a signed static RRO APK under product /overlay with system_file SELinux xattr."""
  import tempfile
- dest='/overlay/m2392-mmtel.apk'
  def dbg(s,write=False):
   return sp.run(['debugfs',*(['-w'] if write else []),'-R',s,img],check=True,capture_output=True).stdout
  assert b'Type: directory' in dbg('stat /overlay') and not dbg('stat '+dest)
@@ -50,3 +49,7 @@ def mmtel_overlay(img, apk):
   f.write(b'u:object_r:system_file:s0\0');f.flush()
   dbg(f'ea_set -f {f.name} {dest} security.selinux',True)
  assert dbg('cat '+dest)==apk.read_bytes() and b'system_file' in dbg('ea_list '+dest)
+
+def mmtel_overlay(img, apk):
+ """Product RRO for the installed, signed Qualcomm MMTEL service; no carrier policy changes."""
+ product_overlay(img, apk, '/overlay/m2392-mmtel.apk')

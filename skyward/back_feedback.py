@@ -2,10 +2,10 @@
 from pathlib import Path
 import re,sys,xml.etree.ElementTree as E
 def tune(xml:bytes)->bytes:
-    expected={23:(25,6,"tick"),24:(15,4,"tick")}
+    expected={23:(25,6,"click"),24:(15,4,"tick")}
     after=xml
     for key,(amp,ms,effect) in expected.items():
-        pat=rb'(<constant\s+id="'+str(key).encode()+rb'"\s*>[\s\S]*?<vibration-effect>)\s*(<waveform-effect>\s*<waveform-entry\s+amplitude="'+str(amp).encode()+rb'"\s+durationMs="'+str(ms).encode()+rb'"\s*/>\s*</waveform-effect>)'
+        pat=rb'(<constant\s+id="'+str(key).encode()+rb'"\s*>\s*<vibration-effect>)\s*(<waveform-effect>\s*<waveform-entry\s+amplitude="'+str(amp).encode()+rb'"\s+durationMs="'+str(ms).encode()+rb'"\s*/>\s*</waveform-effect>)'
         def convert(m):
             entry=b'<predefined-effect name="'+effect.encode()+b'"/>'
             return m[1]+b'\n            '+entry.ljust(len(m[0])-len(m[1])-13)
@@ -15,9 +15,10 @@ def tune(xml:bytes)->bytes:
     def other(root):
         return [E.tostring(c) for c in root.findall("constant") if int(c.get("id")) not in expected]
     if len(after)!=len(xml) or other(a)!=other(b):raise ValueError('other effects would change')
-    for c in b.findall('constant'):
-        if int(c.get('id')) in expected and c.find('./vibration-effect/predefined-effect') is None:
-            raise ValueError('missing predefined effect')
+    for key, (_, _, effect) in expected.items():
+        element = b.find(f'constant[@id="{key}"]/vibration-effect/predefined-effect')
+        if element is None or element.get('name') != effect:
+            raise ValueError(f'missing {effect} for constant {key}')
     return after
 def patch_back_feedback(image):
     from adapt import read,replace
