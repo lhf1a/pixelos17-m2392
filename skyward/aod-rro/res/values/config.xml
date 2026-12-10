@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Enable Always-On Display (AOD) by default at NT37290_BOE hardware minimum AOD level -->
+    <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
+    <bool name="config_dozeAlwaysOnEnabled">true</bool>
+    <bool name="config_dozeAfterScreenOffByDefault">true</bool>
+    <bool name="config_powerDecoupleInteractiveModeFromDisplay">true</bool>
+    <integer name="config_screenBrightnessDoze">5</integer>
+    <item name="config_screenBrightnessDozeFloat" format="float" type="dimen">0.02</item>
+    <!-- Stock Flyme 12.5.1 NT37290_BOE calibrated brightness bounds & auto-brightness curve -->
+    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.000854597</item>
+    <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.126495726</item>
+    <integer-array name="config_autoBrightnessLevels" translatable="false">
+        <item>1</item>
+        <item>3</item>
+        <item>6</item>
+        <item>18</item>
+        <item>32</item>
+        <item>56</item>
+        <item>114</item>
+        <item>223</item>
+        <item>455</item>
+        <item>665</item>
+        <item>873</item>
+        <item>1320</item>
+        <item>1515</item>
+        <item>1750</item>
+        <item>2060</item>
+        <item>3020</item>
+        <item>5020</item>
+        <item>8000</item>
+        <item>65000</item>
+    </integer-array>
+    <array name="config_autoBrightnessDisplayValuesNits" translatable="false">
+        <item>7.7</item>
+        <item>7.7</item>
+        <item>20</item>
+        <item>37</item>
+        <item>60</item>
+        <item>75</item>
+        <item>85</item>
+        <item>100</item>
+        <item>118.3</item>
+        <item>149.1</item>
+        <item>170.1</item>
+        <item>235.1</item>
+        <item>272.6</item>
+        <item>306.3</item>
+        <item>355.7</item>
+        <item>395.2</item>
+        <item>501</item>
+        <item>580</item>
+        <item>964</item>
+        <item>1273</item>
+    </array>
+
+    <!-- Goodix GW9628 HIDL 2.1 optical UDFPS only (remove non-existent face sensor 1:8:255) -->
+    <string-array name="config_biometric_sensors" translatable="false">
+        <item>0:2:15</item>
+    </string-array>
+    <integer-array name="config_udfps_sensor_props" translatable="false">
+        <item>684</item>
+        <item>2281</item>
+        <item>132</item>
+    </integer-array>
+</resources>

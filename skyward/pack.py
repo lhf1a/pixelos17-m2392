@@ -7,7 +7,7 @@ from back_feedback import patch_back_feedback
 from omx32 import provision
 from flyme_camera import bundle_camera
 from cold_boot import cold_boot
-from adapt import adapt, identity, graphics_media, wifi_xj_service, k618_health_paths
+from adapt import adapt, identity, graphics_media, wifi_xj_service, k618_health_paths, silence_recurring_errors
 import hashlib, os, shutil, struct, subprocess as sp, tempfile, zipfile, sys
 P=Path(__file__).resolve().parents[1]; W=P.parent; O=P/'out'; O.mkdir(exist_ok=True)
 NAME='PixelOS_aston-17.0-20261109-2000.zip'
@@ -92,7 +92,7 @@ def build():
 def finish(tmp,root,images,stage):
  require((stage/'init').is_file() and os.access(stage/'init',os.X_OK),'missing Android first stage init')
  (stage/'force_debuggable').touch();shutil.copyfile(W/'hyperos4_port/fixes/adb_debug.prop',stage/'adb_debug.prop')
- srcs={n:images/(n+'.img') for n in PARTS};patch_vendor(srcs['vendor'],srcs,stage);adapt(srcs);identity(srcs);graphics_media(srcs);wifi_xj_service(srcs);k618_health_paths(srcs)
+ srcs={n:images/(n+'.img') for n in PARTS};patch_vendor(srcs['vendor'],srcs,stage);adapt(srcs);identity(srcs);graphics_media(srcs);wifi_xj_service(srcs);k618_health_paths(srcs);silence_recurring_errors(srcs)
  netmgr_link(srcs['vendor']);netmgr_address(srcs['vendor'])
  cold_boot(tmp/'cold_boot',srcs['system'],srcs['vendor'])
  for rro_kind, ov_name in [('ims-rro', 'm2392-mmtel.apk'), ('ims-audio-rro', 'm2392-ims-audio.apk')]:
