@@ -63,4 +63,14 @@
         <item>2281</item>
         <item>132</item>
     </integer-array>
+
+    <!-- Status bar height (36dp = 126px @ 560dpi) and small R-corner (20dp = 70px) insets for m2392 -->
+    <dimen name="status_bar_height">36dp</dimen>
+    <dimen name="status_bar_height_default">36dp</dimen>
+    <dimen name="status_bar_height_portrait">36dp</dimen>
+    <dimen name="status_bar_height_landscape">28dp</dimen>
+    <dimen name="rounded_corner_radius">20dp</dimen>
+    <dimen name="rounded_corner_radius_top">20dp</dimen>
+    <dimen name="rounded_corner_radius_bottom">20dp</dimen>
+    <dimen name="rounded_corner_content_padding">6dp</dimen>
 </resources>

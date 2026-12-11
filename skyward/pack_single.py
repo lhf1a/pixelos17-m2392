@@ -358,7 +358,7 @@ def build():
   patch_power_dt2w(tmp/'dt2w',srcs['vendor'],W)
   bundle_dolby(tmp/'dolby',srcs['vendor'],donor_vendor)
   # Keep vendor.fps_hal enabled so Goodix GW9628 HIDL 2.1 + IXjsdFingerprint start at boot.
-  for rro_kind,ov_name in (('ims-rro','m2392-mmtel.apk'),('ims-audio-rro','m2392-ims-audio.apk'),('aod-rro','m2392-aod.apk'),('carrier-rro','CarrierConfigResCommon.apk')):
+  for rro_kind,ov_name in (('ims-rro','m2392-mmtel.apk'),('ims-audio-rro','m2392-ims-audio.apk'),('aod-rro','m2392-aod.apk'),('carrier-rro','CarrierConfigResCommon.apk'),('systemui-rro','m2392-systemui.apk')):
    apk=tmp/ov_name
    run(P/'skyward/build_rro.sh',rro_kind,apk)
    product_overlay(srcs['product'],apk,'/overlay/'+ov_name)

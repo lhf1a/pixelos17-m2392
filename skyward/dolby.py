@@ -68,10 +68,15 @@ def _dbg(img: Path, cmd: str, write: bool = False) -> bytes:
 
 
 def _expand_ext4(img: Path, extra_bytes: int) -> None:
+    hdr = sp.run(['dumpe2fs', '-h', str(img)], check=True, capture_output=True, text=True).stdout
+    if 'resize_inode' in hdr:
+        sp.run(['tune2fs', '-O', '^resize_inode', str(img)], check=True, stdout=sp.DEVNULL, stderr=sp.DEVNULL)
     pad = (extra_bytes + 4095) & ~4095
     with img.open('r+b') as f:
         f.truncate(img.stat().st_size + pad)
+    sp.run(['e2fsck', '-fy', str(img)], stdout=sp.DEVNULL, stderr=sp.DEVNULL, check=False)
     sp.run(['resize2fs', str(img)], check=True, capture_output=True)
+    sp.run(['e2fsck', '-fy', str(img)], stdout=sp.DEVNULL, stderr=sp.DEVNULL, check=False)
 
 
 def _ensure_dir(img: Path, vdir: str, label: bytes, work: Path) -> None:

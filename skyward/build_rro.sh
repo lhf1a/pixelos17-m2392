@@ -2,8 +2,8 @@
 # Compile a source-only resource overlay into a caller-selected work directory.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-[[ $# = 2 ]] || { echo "usage: $0 ims-rro|ims-audio-rro|aod-rro|carrier-rro OUT.apk" >&2; exit 2; }
-case "$1" in ims-rro|ims-audio-rro|aod-rro|carrier-rro) src="$here/$1";; *) exit 2;; esac
+[[ $# = 2 ]] || { echo "usage: $0 ims-rro|ims-audio-rro|aod-rro|carrier-rro|systemui-rro OUT.apk" >&2; exit 2; }
+case "$1" in ims-rro|ims-audio-rro|aod-rro|carrier-rro|systemui-rro) src="$here/$1";; *) exit 2;; esac
 sdk=${ANDROID_SDK_ROOT:-/mnt/spx-workspace/toolchains/sq2-graphics/sdk}
 tools=${ANDROID_BUILD_TOOLS:-$sdk/android-15}
 platform=${ANDROID_PLATFORM_JAR:-$sdk/android-35/android.jar}

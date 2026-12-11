@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Override Samsung dm1q vendor overlay (67px = 19.1dp) for m2392 small R=20dp (70px) corners.
+         Combined with SystemUI status_bar_padding_start/end (4dp) and clock/icons padding (4dp),
+         total edge-to-content horizontal inset is ~14dp (49px @ 560dpi) on both sides. -->
+    <dimen name="rounded_corner_content_padding">6dp</dimen>
+    <!-- Match 36dp portrait status bar height on lockscreen (replaces dm1q vendor overlay's 20dp) -->
+    <dimen name="status_bar_header_height_keyguard">36dp</dimen>
+    <dimen name="keyguard_carrier_text_margin">14dp</dimen>
+</resources>
