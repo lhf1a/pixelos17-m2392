@@ -1,0 +1,142 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<!--
+DisplayDeviceConfig for Meizu 20 INFINITY (m2392, BOE NT37290 non-PVT batch, 1368x3192 120Hz OLED) on PixelOS 17 / AOSP.
+Physical display id: local:4630946425541686403 (port 131).
+Calibration: Stock Flyme 12.5.1 config_screenBrightnessBacklight/Nits (DBV 15..3515 normal, 3516..4095 HBM).
+Note: AOSP AutomaticBrightnessController prunes the ring buffer to (now - ambientLightHorizonLong) before
+evaluating brightening/darkening debounce transitions, so ambientLightHorizonLong MUST strictly exceed
+max(config_autoBrightnessBrighteningLightDebounce, config_autoBrightnessDarkeningLightDebounce).
+-->
+<displayConfiguration>
+    <name>MEIZU 20 INFINITY built-in OLED</name>
+    <densityMapping>
+        <density>
+            <height>3192</height>
+            <width>1368</width>
+            <density>560</density>
+        </density>
+    </densityMapping>
+
+    <screenBrightnessDefault>0.126495726</screenBrightnessDefault>
+
+    <!-- Stock Flyme 12.5.1 m2392 12-bit (0..4095) normalized backlight to nits mapping -->
+    <screenBrightnessMap>
+        <point>
+            <value>0.000854597</value>
+            <nits>2.0</nits>
+        </point>
+        <point>
+            <value>0.003663004</value>
+            <nits>3.98</nits>
+        </point>
+        <point>
+            <value>0.007326007</value>
+            <nits>5.84</nits>
+        </point>
+        <point>
+            <value>0.024420024</value>
+            <nits>16.2</nits>
+        </point>
+        <point>
+            <value>0.043956044</value>
+            <nits>30.87</nits>
+        </point>
+        <point>
+            <value>0.058608059</value>
+            <nits>40.2</nits>
+        </point>
+        <point>
+            <value>0.085470085</value>
+            <nits>60.13</nits>
+        </point>
+        <point>
+            <value>0.122100122</value>
+            <nits>85.2</nits>
+        </point>
+        <point>
+            <value>0.183150183</value>
+            <nits>123.7</nits>
+        </point>
+        <point>
+            <value>0.244200244</value>
+            <nits>164.5</nits>
+        </point>
+        <point>
+            <value>0.305250305</value>
+            <nits>200.7</nits>
+        </point>
+        <point>
+            <value>0.366300366</value>
+            <nits>243.5</nits>
+        </point>
+        <point>
+            <value>0.488400488</value>
+            <nits>326.7</nits>
+        </point>
+        <point>
+            <value>0.610500611</value>
+            <nits>402.2</nits>
+        </point>
+        <point>
+            <value>0.732600733</value>
+            <nits>489.0</nits>
+        </point>
+        <point>
+            <value>0.858363858</value>
+            <nits>580.4</nits>
+        </point>
+        <point>
+            <value>0.858608059</value>
+            <nits>585.5</nits>
+        </point>
+        <point>
+            <value>0.915750916</value>
+            <nits>831.0</nits>
+        </point>
+        <point>
+            <value>0.976800977</value>
+            <nits>1141.0</nits>
+        </point>
+        <point>
+            <value>1.0</value>
+            <nits>1273.0</nits>
+        </point>
+    </screenBrightnessMap>
+
+    <refreshRate>
+        <defaultRefreshRate>120</defaultRefreshRate>
+        <defaultPeakRefreshRate>120</defaultPeakRefreshRate>
+    </refreshRate>
+
+    <lightSensor>
+        <type>android.sensor.light</type>
+        <name>stk3376x Ambient Light Sensor Non-wakeup</name>
+    </lightSensor>
+
+    <highBrightnessMode enabled="true">
+        <!-- Stock Flyme normal max DBV 3515 / 4095 (HBM above 3515 up to 4095 = 1273 nits) -->
+        <transitionPoint>0.858363858</transitionPoint>
+        <minimumLux>8000</minimumLux>
+        <timing>
+            <timeWindowSecs>0</timeWindowSecs>
+            <timeMaxSecs>0</timeMaxSecs>
+            <timeMinSecs>0</timeMinSecs>
+        </timing>
+        <thermalStatusLimit>critical</thermalStatusLimit>
+        <allowInLowPowerMode>true</allowInLowPowerMode>
+        <minimumHdrPercentOfScreen>0</minimumHdrPercentOfScreen>
+        <sdrHdrRatioMap>
+            <point>
+                <sdrNits>2.0</sdrNits>
+                <hdrRatio>8.0</hdrRatio>
+            </point>
+            <point>
+                <sdrNits>1273.0</sdrNits>
+                <hdrRatio>8.0</hdrRatio>
+            </point>
+        </sdrHdrRatioMap>
+    </highBrightnessMode>
+
+    <ambientLightHorizonLong>10000</ambientLightHorizonLong>
+    <ambientLightHorizonShort>2000</ambientLightHorizonShort>
+</displayConfiguration>

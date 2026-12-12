@@ -10,6 +10,11 @@
     <!-- Stock Flyme 12.5.1 NT37290_BOE calibrated brightness bounds & auto-brightness curve -->
     <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.000854597</item>
     <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.126495726</item>
+    <!-- Override vendor FrameworksResM2392 100% (1.0) gamma (which flattens 0..1097 lux after user slider adjust)
+         and set responsive auto-brightness debounces strictly below ambientLightHorizonLong (10000ms). -->
+    <fraction name="config_autoBrightnessAdjustmentMaxGamma">300%</fraction>
+    <integer name="config_autoBrightnessBrighteningLightDebounce">1500</integer>
+    <integer name="config_autoBrightnessDarkeningLightDebounce">2500</integer>
     <integer-array name="config_autoBrightnessLevels" translatable="false">
         <item>1</item>
         <item>3</item>

@@ -15,6 +15,7 @@ from adapt import adapt, identity, strip_esim, graphics_media, wifi_xj_service, 
 from radio import netmgr_link, netmgr_address, default_network, qcril_sms_fix, uwb_and_wifi_cfg_sepolicy, flyme_network_align, product_overlay, product_file, product_apk_dir
 from haptics import haptics
 from back_feedback import patch_back_feedback
+from bt_audio import bluetooth_audio
 from dt2w import patch_power_dt2w
 from dolby import bundle_dolby
 from omx32 import provision
@@ -352,6 +353,7 @@ def build():
   check_vendor_data_fstab(srcs['vendor'])
   print('vendor fstab is the stock full-device recipe',flush=True)
   adapt(srcs);identity(srcs);strip_esim(srcs);graphics_media(srcs);wifi_xj_service(srcs);k618_health_paths(srcs);early_adb_root(srcs);silence_recurring_errors(srcs)
+  bluetooth_audio(srcs)
   netmgr_link(srcs['vendor']);netmgr_address(srcs['vendor']);default_network(srcs['vendor'])
   qcril_sms_fix(tmp/'qcril-sms',srcs['vendor']);uwb_and_wifi_cfg_sepolicy(srcs['vendor'])
   flyme_network_align(tmp/'flyme-net',srcs['vendor'],srcs['system_ext'],srcs['product'],W/'flyme12.5.1/fs/product/etc/apns-conf.xml')
@@ -363,9 +365,10 @@ def build():
    run(P/'skyward/build_rro.sh',rro_kind,apk)
    product_overlay(srcs['product'],apk,'/overlay/'+ov_name)
   # Install stock Flyme 12.5.1 NT37290_BOE DisplayDeviceConfig (2..580.4 nits normal, 1273 nits HBM)
+  # with AOSP-compatible ambientLightHorizonLong (10000ms) > auto-brightness debounce.
   product_file(
    srcs['product'],
-   W/'hyperos4_port/devices/meizu20Inf/displayconfig/display_id_4630946425541686403.xml',
+   P/'skyward/displayconfig/display_id_4630946425541686403.xml',
    '/etc/displayconfig/display_id_4630946425541686403.xml',
   )
   # Bundle official Google Cross-Device Services (com.google.ambient.streaming) for App Cast & Task Handoff

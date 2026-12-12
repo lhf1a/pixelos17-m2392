@@ -123,6 +123,21 @@ def patch_audio_effects_xml(xml_text: str) -> str:
     return xml_text
 
 
+def patch_dms_init_rc(rc_text: str) -> str:
+    """Ensure existing /data/vendor/dolby/dax_sqlite3.db stays readable/writable by media across dirty flashes."""
+    if 'chown media media /data/vendor/dolby/dax_sqlite3.db' in rc_text:
+        return rc_text
+    anchor = '    mkdir /data/vendor/dolby 0770 media media'
+    if anchor not in rc_text:
+        raise ValueError('unexpected vendor.dolby.hardware.dms@2.0-service.rc layout')
+    fix = (
+        anchor
+        + '\n    chown media media /data/vendor/dolby/dax_sqlite3.db'
+        + '\n    chmod 0660 /data/vendor/dolby/dax_sqlite3.db'
+    )
+    return rc_text.replace(anchor, fix, 1)
+
+
 def bundle_dolby(work: Path, vendor_img: Path, donor_vendor_img: Path) -> None:
     """Extract software Dolby Atmos stack from donor vendor.img (EROFS) and install into m2392 vendor.img."""
     work = Path(work)
@@ -143,7 +158,12 @@ def bundle_dolby(work: Path, vendor_img: Path, donor_vendor_img: Path) -> None:
     _expand_ext4(vendor_img, total_bytes + (8 << 20))
 
     for rel, mode, uid, gid, label in DONOR_DOLBY_FILES:
-        _write_vendor_file(work, vendor_img, '/' + rel, ex_dir / rel, mode, uid, gid, label)
+        src = ex_dir / rel
+        if rel == 'etc/init/vendor.dolby.hardware.dms@2.0-service.rc':
+            patched_rc = work / 'vendor.dolby.hardware.dms@2.0-service.rc'
+            patched_rc.write_text(patch_dms_init_rc(src.read_text(encoding='utf-8')), encoding='utf-8')
+            src = patched_rc
+        _write_vendor_file(work, vendor_img, '/' + rel, src, mode, uid, gid, label)
 
     vintf_src = work / 'vendor.dolby.hardware.dms@2.0-service.xml'
     vintf_src.write_bytes(DMS_VINTF_XML)
